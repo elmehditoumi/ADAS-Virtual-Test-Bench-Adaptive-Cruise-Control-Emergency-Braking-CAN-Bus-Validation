@@ -1,0 +1,64 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACC 06 · Banc virtuel</title>
+<style>
+*{box-sizing:border-box}body{background:#09111c;color:#edf5ff;font:15px system-ui;margin:0}main{max-width:1190px;margin:auto;padding:22px}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}h1{font-size:24px;margin:0}small,label,.dim{color:#a5b9cf}small{letter-spacing:1.6px;font-size:11px;font-weight:700}b,a{color:#61e1d3}a{text-decoration:none}nav{margin:20px 0 12px;gap:7px}button{border:1px solid #35465b;border-radius:8px;background:#192639;color:white;padding:11px 15px;font:600 14px system-ui;cursor:pointer}button:hover{border-color:cyan}button.on{background:#69e2d2;color:#09272d}#cut{margin-left:auto;color:#ffc88b;border-color:#906343}article,section{background:#101e2f;border:1px solid #24364a;border-radius:14px;padding:16px}section{padding:0;overflow:hidden}section .line{padding:13px 18px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.pair{grid-template-columns:1fr 1fr}strong{display:block;font-size:clamp(22px,3vw,36px);font-variant-numeric:tabular-nums;margin:4px 0}canvas{width:100%;display:block}code{display:block;font-size:clamp(13px,2vw,21px);margin:12px 0;color:#91e5ff}#state{font-size:20px}input{accent-color:#61e1d3;width:180px;vertical-align:middle}#net{font-size:13px}footer{font-size:13px;color:#9eb5cc}#detail{font-variant-numeric:tabular-nums} @media(max-width:750px){main{padding:10px}.grid{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}#cut{margin:0}button{padding:9px}}
+</style>
+<main><header><div><small>UNIVERSITÉ IBN TOFAIL　 /　 MÉCATRONIQUE　 /　 V6</small><h1>Régulation adaptative et freinage</h1></div><div id="net">Connexion…</div><a href="http://127.0.0.1:3000/d/acc-can3/acc?from=now-5m&to=now&refresh=5s" target="_blank">Grafana ↗</a></header>
+<nav><button data-c="auto">Suivi auto</button><button data-c="manual">Manuel</button><button data-c="demo">Démo 50 s</button><button data-c="0">Normal</button><button data-c="1">FCW</button><button data-c="2">AEB</button><button id="cut" data-c="cut">Couper le radar</button></nav>
+<section><div class="line"><b id="state">Initialisation</b><span id="detail"></span><span id="timer"></span></div>
+<canvas width="1600" height="280" id="road"></canvas>
+<div class="line"><span id="hint"></span><label>Vitesse de tête <input id="speed" type="range" min="54" max="90" value="90"><b id="out">90</b> km/h</label></div></section>
+<div class="grid"><article>Vitesse ACC · km/h<strong id="v">—</strong><canvas width="300" height="24" id="gauge"></canvas></article><article>Distance · m<strong id="d">—</strong><span class="dim" id="ref"></span></article><article>Temps avant collision<strong id="ttc">—</strong><span class="dim" id="age"></span></article><article>Frein simulé<strong id="angle">—</strong><span class="dim" id="acc"></span></article></div>
+<div class="grid pair"><article><div class="line">ECU radar <b>0x120 · 50 ms</b></div><code id="r"></code><span class="dim" id="cr"></span></article><article><div class="line">ECU frein <b>0x250 · 20 ms</b></div><code id="b"></code><span class="dim" id="cf"></span></article></div>
+<footer>CAN virtuel · Dernières trames échantillonnées à l’écran · Écart graphique amplifié à courte distance · Simulateur pédagogique</footer></main>
+<script>
+const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
+let data,offset=0,last=performance.now(),seen=0,position=0;
+function send(c){fetch('/'+c,{method:'POST',headers:{'X-ACC':'6'}}).catch(()=>{})}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.c==='manual'){$('speed').value=90;txt('out',90)}send(b.dataset.c)})
+$('speed').oninput=e=>{txt('out',e.target.value);send('u='+e.target.value)}
+const ctx=$('road').getContext('2d'),g=$('gauge').getContext('2d');
+function rect(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function car(x,col,brake){
+ for(let y of [85,180])for(let i of [28,148])rect(x+i,y,39,15,'#07101a',5)
+ rect(x-3,97,223,104,'#0a101c80',36);rect(x,90,220,100,col,32)
+ rect(x+35,97,134,86,'#142c3c',23);rect(x+59,100,78,80,col,14)
+ rect(x+63,105,69,69,'#ffffff28',10);rect(x+174,111,32,58,'#ffffff24',10)
+ for(let y of [104,156]){rect(x+3,y,9,20,brake?'#ff112d':'#8e3940',4);rect(x+205,y,8,20,'#fffbd5',4)}
+}
+function draw(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;requestAnimationFrame(draw)
+ if(!data||now-seen>1500)return
+ let o=data.o;offset=(offset+(data.lost?0:o.v*dt*4))%140
+ rect(0,0,1600,280,'#1c2b3e')
+ for(let y of [0,244]){rect(0,y,1600,36,'#23394a');for(let i=-offset;i<1600;i+=140)rect(i,y+15,82,5,'#60788c');}
+ for(let y of [35,241])rect(0,y,1600,4,'#a3b3c6')
+ let goal=120+Math.min(880,o.d*15);position+= (goal-position)*Math.min(1,dt*18)
+ let x=350+position;car(95,'#47daca',o.frein);car(x,'#ffb55c',false)
+ ctx.fillStyle='#f2fbff';ctx.font='bold 24px system-ui';ctx.textAlign='center'
+ ctx.fillText('ACC',205,70);ctx.fillText(o.u.toFixed(1)+' km/h',x+110,70)
+ rect(327,140,x-340,3,data.lost?'#ff806a':'#c4eaf7')
+ ctx.fillText(data.lost?'?':o.d.toFixed(1)+' m',(327+x)/2,125)
+}
+requestAnimationFrame(draw)
+async function poll(){
+ try{
+ let s=await (await fetch('/state',{signal:AbortSignal.timeout(1200)})).json(),o=s.o;if(!o)return
+ data=s;seen=performance.now()
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===s.c))
+ txt('net',o.mode===2?'Banc fixe':'Suivi dynamique');$('net').textContent+=s.mqtt?' · MQTT connecté':' · MQTT hors ligne'
+ txt('state',['NORMAL','FCW · Alerte collision','AEB · Freinage','DÉFAUT RADAR'][o.etat]);$('state').style.color=['#5ae3b4','#ffbe53','#ff707c','#dbabff'][o.etat]
+ txt('timer',(s.ms/1000).toFixed(1)+' s');txt('detail',s.lost?'Radar interrompu · dernière mesure conservée':o.mode===2?'Obstacle fixe · distances imposées':'Véhicule de tête '+o.u.toFixed(1)+' km/h')
+ txt('hint',s.c==='demo'?'Normal → FCW → AEB → Perte → Reprise':s.c==='auto'?'Cycle de 46 s · 90 → 54 → 90 km/h':o.mode===2?'Scénario à 3,6 km/h':'Le curseur pilote le véhicule de tête')
+ $('cut').disabled=s.c==='demo'&&s.ms>=30000&&s.ms<40000
+ txt('cut',s.lost?'Rétablir le radar':'Couper le radar')
+ txt('v',o.v.toFixed(2));txt('d',o.d.toFixed(2));txt('ref',o.mode===2?'Distance imposée':'Cible '+o.ref.toFixed(2)+' m')
+ txt('ttc',s.lost?'—':o.ttc>=99.99?'≥ 99,99 s':o.ttc.toFixed(2)+' s');txt('age','Âge radar '+o.age+' ms')
+ txt('angle',o.angle+'°');txt('acc',(o.frein?'Actif':'Repos')+' · '+o.a.toFixed(2)+' m/s²')
+ for(let k of ['r','b'])txt(k,s[k].match(/../g).join(' '))
+ txt('cr','Compteur '+o.cr+' / 15'+(s.lost?' · figé':''));txt('cf','Compteur '+o.cf+' / 15 · '+['Repos','Freinage','Défaut'][parseInt(s.b.slice(4,6),16)])
+ for(let i=0;i<30;i++){g.fillStyle=i<o.v/3?'#61e1d3':'#314558';g.fillRect(i*10,1,7,20)}
+ }catch(e){txt('net','Serveur local indisponible');txt('state','Données figées')}
+ finally{setTimeout(poll,65)}
+}poll()
+</script></html>

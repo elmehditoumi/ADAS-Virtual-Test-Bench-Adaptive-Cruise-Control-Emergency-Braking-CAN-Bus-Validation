@@ -1,0 +1,79 @@
+[
+  {
+    "id": "d6937eb4ab310000",
+    "type": "tab",
+    "label": "ACC | CAN V3"
+  },
+  {
+    "id": "d6937eb4ab310002",
+    "type": "mqtt-broker",
+    "name": "ACC mosquitto",
+    "broker": "mosquitto",
+    "port": "1883",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "d6937eb4ab310006",
+    "type": "mqtt in",
+    "name": "Mosquitto local",
+    "z": "d6937eb4ab310000",
+    "x": 130,
+    "y": 300,
+    "wires": [
+      [
+        "d6937eb4ab310007"
+      ]
+    ],
+    "broker": "d6937eb4ab310002",
+    "topic": "wokwi/acc/can3",
+    "qos": "0",
+    "datatype": "utf8"
+  },
+  {
+    "id": "d6937eb4ab310007",
+    "type": "function",
+    "name": "Mesure acc_can3",
+    "z": "d6937eb4ab310000",
+    "x": 380,
+    "y": 300,
+    "wires": [
+      [
+        "d6937eb4ab310008"
+      ]
+    ],
+    "outputs": 1,
+    "func": "let o;try{o=JSON.parse(msg.payload)}catch{return null}\nlet keys='seq v u d ref a mode ttc etat age frein angle cr cf'.split(' ');\nif(!o||keys.some(k=>!Number.isFinite(o[k])))return null;\nreturn {headers:{Authorization:'Token '+env.get('INFLUX_TOKEN'),'Content-Type':'text/plain'},payload:'acc_can3 '+keys.map(k=>'c3_'+k+'='+o[k]).join(',')};"
+  },
+  {
+    "id": "d6937eb4ab310008",
+    "type": "http request",
+    "name": "InfluxDB",
+    "z": "d6937eb4ab310000",
+    "x": 600,
+    "y": 300,
+    "wires": [
+      [
+        "d6937eb4ab310009"
+      ]
+    ],
+    "method": "POST",
+    "ret": "txt",
+    "url": "http://influxdb:8086/api/v2/write?org=mecatronique&bucket=telemetry_adas&precision=ms",
+    "paytoqs": "ignore"
+  },
+  {
+    "id": "d6937eb4ab310009",
+    "type": "function",
+    "name": "R\u00e9sultat",
+    "z": "d6937eb4ab310000",
+    "x": 790,
+    "y": 300,
+    "wires": [],
+    "outputs": 0,
+    "func": "node.status({fill:msg.statusCode===204?'green':'red',shape:'dot',text:'HTTP '+msg.statusCode+' \u2022 '+new Date().toISOString().slice(11,19)+' UTC'});return null;"
+  }
+]

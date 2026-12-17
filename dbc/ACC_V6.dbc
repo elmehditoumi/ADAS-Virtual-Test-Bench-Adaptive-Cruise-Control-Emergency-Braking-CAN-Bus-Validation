@@ -1,0 +1,36 @@
+VERSION "ACC V6 - UIT - Simulation"
+
+NS_ :
+    CM_
+    BA_DEF_
+    BA_
+    VAL_
+    BA_DEF_DEF_
+
+BS_:
+
+BU_: ECU_Radar ECU_Frein Passerelle
+
+BO_ 288 Radar: 8 ECU_Radar
+ SG_ VehSpeed : 7|16@0+ (0.01,0) [0|655.35] "km/h" ECU_Frein,Passerelle
+ SG_ RadarDist : 23|16@0+ (0.01,0) [0|655.35] "m" ECU_Frein,Passerelle
+ SG_ TimeCollision : 39|16@0+ (0.01,0) [0|99.99] "s" ECU_Frein,Passerelle
+ SG_ FCW_Warning : 49|2@0+ (1,0) [0|2] "" ECU_Frein,Passerelle
+ SG_ AliveCounter : 59|4@0+ (1,0) [0|15] "" ECU_Frein,Passerelle
+
+BO_ 592 Frein: 4 ECU_Frein
+ SG_ BrakeCmd_Req : 0|1@0+ (1,0) [0|1] "" Passerelle
+ SG_ BrakeAngle_Act : 15|8@0+ (1,0) [0|90] "deg" Passerelle
+ SG_ BrakeStatus : 19|4@0+ (1,0) [0|2] "" Passerelle
+ SG_ AliveCounter : 27|4@0+ (1,0) [0|15] "" Passerelle
+
+CM_ SG_ 288 TimeCollision "99.99 s = plafond ou absence de rapprochement.";
+CM_ SG_ 592 BrakeStatus "Defaut apres 150 ms sans radar. Grafana affiche alors etat 3.";
+CM_ SG_ 592 BrakeAngle_Act "Angle simule, sans retour de position physique.";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 288 50;
+BA_ "GenMsgCycleTime" BO_ 592 20;
+VAL_ 288 FCW_Warning 0 "NORMAL" 1 "FCW" 2 "AEB" ;
+VAL_ 592 BrakeCmd_Req 0 "OFF" 1 "ON" ;
+VAL_ 592 BrakeStatus 0 "Repos" 1 "Freinage" 2 "Defaut" ;

@@ -1,0 +1,45 @@
+name: acc-adas-can
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["127.0.0.1:1883:1883"]
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  nodered:
+    image: nodered/node-red:4.1.0
+    ports: ["127.0.0.1:1880:1880"]
+    volumes: ["./data:/data"]
+    environment:
+      INFLUX_TOKEN: "${INFLUX_TOKEN:?Run init.py}"
+      FLOWS: flows.json
+      TZ: Africa/Casablanca
+    depends_on: [mosquitto,influxdb]
+  influxdb:
+    image: influxdb:2.7
+    ports: ["127.0.0.1:8086:8086"]
+    volumes: ["db:/var/lib/influxdb2","cfg:/etc/influxdb2"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_ORG: mecatronique
+      DOCKER_INFLUXDB_INIT_BUCKET: telemetry_adas
+      DOCKER_INFLUXDB_INIT_USERNAME: adas_admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: "${DB_PASSWORD:?Run init.py}"
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: "${INFLUX_TOKEN:?Run init.py}"
+      DOCKER_INFLUXDB_INIT_RETENTION: 24h
+  grafana:
+    image: grafana/grafana:12.3.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GF_PASSWORD:?Run init.py}"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      INFLUX_TOKEN: "${INFLUX_TOKEN:?Run init.py}"
+    volumes:
+      - gf:/var/lib/grafana
+      - ./ds:/etc/grafana/provisioning/datasources:ro
+      - ./providers:/etc/grafana/provisioning/dashboards:ro
+      - ./boards:/var/lib/acc:ro
+    depends_on: [influxdb]
+volumes:
+  db: {}
+  cfg: {}
+  gf: {}

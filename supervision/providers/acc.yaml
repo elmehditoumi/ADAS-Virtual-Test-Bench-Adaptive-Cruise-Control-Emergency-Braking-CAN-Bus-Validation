@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: ACC
+    type: file
+    options:
+      path: /var/lib/acc

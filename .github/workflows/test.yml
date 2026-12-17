@@ -1,0 +1,16 @@
+name: Virtual CAN tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python simulator/acc6.py --test
+      - run: python dbc/verifier.py dbc/exemple.csv
+      - run: python supervision/init.py && docker compose -f supervision/compose.yaml config --quiet

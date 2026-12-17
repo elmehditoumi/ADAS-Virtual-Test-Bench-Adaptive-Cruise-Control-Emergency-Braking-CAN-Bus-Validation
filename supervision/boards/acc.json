@@ -1,0 +1,515 @@
+{
+  "uid": "acc-can3",
+  "title": "ACC | Virtual CAN and diagnostics",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "ACC",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_v\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "V\u00e9hicule de t\u00eate",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_u\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Distance",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_d\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthm",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "N\u00b0 du message",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_seq\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Vitesses \u2022 v = ACC, u = t\u00eate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_v\" or r._field == \"c3_u\"))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Distance d et cible ref",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_d\" or r._field == \"c3_ref\"))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthm",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Acc\u00e9l\u00e9ration",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_a\"))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "accMS2",
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 8,
+      "title": "0 Normal  /  1 FCW  /  2 AEB  /  3 D\u00e9faut",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_etat\"))",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 3,
+          "custom": {
+            "lineInterpolation": "stepAfter",
+            "showPoints": "always",
+            "pointSize": 3
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "title": "\u00c2ge radar",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_age\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Frein actif = 1",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_frein\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Angle simul\u00e9",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_angle\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "degree",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "0 Auto \u00b7 1 Manuel \u00b7 2 Test",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "accdb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry_adas\") |> range(start: -12s, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"acc_can3\" and (r._field == \"c3_mode\")) |> last()",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "accdb"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    }
+  ]
+}

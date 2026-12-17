@@ -1,0 +1,13 @@
+.env*
+.venv/
+.dbcenv/
+__pycache__/
+*.pyc
+CAN6_*.csv
+*.decode.txt
+bilan.txt
+supervision/data/*
+!supervision/data/flows.json
+*.log
+*.pem
+*.key

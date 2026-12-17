@@ -1,0 +1,29 @@
+ACC V6 | Université Ibn Tofail • Mécatronique
+1. Quitter la V5 avec q + Entrée et arrêter Wokwi. Garder le projet Docker acc-uit
+   et le flux ACC | CAN V3 pour Grafana. Les versions partagent la même mesure.
+2. Extraire tout dans un dossier Windows accessible en écriture. Python 3.11 ou 3.12
+   recommandé. Double-cliquer sur Lancer.bat. Première installation avec Internet.
+3. Laisser le terminal ouvert. Consulter http://127.0.0.1:8766/ dans Edge ou Chrome.
+   Ne pas ouvrir index.html directement. Un seul serveur V6 à la fois.
+4. Suivi auto : 46 s en boucle. Vitesse de tête 90 → 54 → 90 km/h. Cible 5 + 2v,
+   avec v en m/s. La commande limitée entre −3 et +2 m/s² dépend de l’écart à
+   la cible et de la vitesse relative. Manuel : déplacer le curseur (54 à 90 km/h).
+5. Démo 50 s : 10 s par phase, puis maintien normal. Les distances sont imposées
+   à 3, 2 et 1 m pour une vitesse fixée à 1 m/s devant un obstacle immobile.
+   FCW à 2 s, AEB à 1 s, coupure de 30 à 40 s, retour normal. Les valeurs
+   d'accélération et d'angle sont des commandes simulées. Le frein n'agit pas
+   sur la vitesse du scénario fixe. Les boutons Normal, FCW et AEB isolent ces tests.
+6. Couper le radar suspend le modèle et conserve la dernière mesure. Après 150 ms
+   sans radar, défaut et frein relâché selon le scénario pédagogique. Rétablir pour
+   reprendre. Le seuil se mesure depuis la dernière trame reçue. 99,99 s code
+   aussi l'absence de rapprochement. Le dessin amplifie les distances courtes.
+7. MQTT hors ligne : le banc continue localement, sans rattrapage des messages.
+   Mosquitto local 127.0.0.1:1883, sujet wokwi/acc/can3, JSON décodé à 5 Hz
+   et aux transitions. Contrôler HTTP 204 dans Node-RED et les courbes Grafana.
+   Le numéro de message est un compteur interne à 50 Hz, des sauts sont normaux.
+8. Ctrl+C dans le terminal pour arrêter. Le fichier CAN6_*.csv garde les trames
+   brutes en temps logique depuis le lancement. bilan.txt contient le test hors ligne.
+Trois interfaces python-can dans un seul processus. Trame radar 120 à 20 Hz,
+frein 250 à 50 Hz. Les vitesses de tête et commandes auxiliaires proviennent
+du modèle logiciel. Aucun matériel, arbitrage électrique ni garantie temps réel.
+Usage pédagogique uniquement.
